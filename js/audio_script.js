@@ -398,7 +398,8 @@ function handleViscousLevels(values){
 
   for(let i=0; i<viscousBuffers.length; i++){
     let panValue = viscousBuffers[i][3].pan.value + values.viscosity*rnd2();
-    panValue = panValue <= 1 ? panValue : 1;
+    if(panValue > 1) panValue = 1;
+    else if(panValue < -1) panValue = -1;
     viscousBuffers[i][3].pan.linearRampToValueAtTime(panValue, audioCtx.currentTime + 0.1);
   }
 }
@@ -407,7 +408,7 @@ function handleElasticLevels(values){
   elasticGranularGain.gain.value = 0;
   let randomLaunch = Math.floor(values.stiffness*5+rnd2()*2);
   if(randomLaunch < 0) randomLaunch = 0;
-  if(randomLaunch > 6) randomLaunch = 6;
+  else if(randomLaunch > 6) randomLaunch = 6;
   let smp2 = audioCtx.createBufferSource();
   smp2.buffer = elasticBuffers[randomLaunch][1];
   smp2.loop = false;
@@ -430,9 +431,16 @@ function handleStiffLevels(values){
   let stiffLevel = (values.stiffness-0.3 < 0 ? 0 : values.stiffness-0.3).toFixed(3);
   stiffGains[2].gain.linearRampToValueAtTime(stiffLevel*1.5, audioCtx.currentTime + 0.1);
   stiffGains[4].gain.linearRampToValueAtTime(values.stiffness, audioCtx.currentTime + 0.1);
+  let newFreq = (values.stiffness-0.25)*20000;
+  if(newFreq > 20000) newFreq = 20000;
+  else if(newFreq < 0) newFreq = 0;
   mainStiffFilter.frequency.linearRampToValueAtTime((values.stiffness-0.25)*20000, audioCtx.currentTime + 0.1);
-  wetGain.gain.linearRampToValueAtTime(values.viscosity, audioCtx.currentTime + 0.01);
-  dryGain.gain.linearRampToValueAtTime(1-values.viscosity, audioCtx.currentTime + 0.01);
+  let reverbLevel = 0
+  if(values.viscosity > 0.2){
+    reverbLevel = (values.viscosity - 0.2)*1.25;
+  }
+  wetGain.gain.linearRampToValueAtTime(reverbLevel, audioCtx.currentTime + 0.01);
+  dryGain.gain.linearRampToValueAtTime(1-reverbLevel, audioCtx.currentTime + 0.01);
 }
 
 async function startGranular(){

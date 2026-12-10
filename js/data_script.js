@@ -1,5 +1,5 @@
-var rows = ['Zc', 'E0Tn', 'betaTn'];
-var cells = ["macrophage1", "macrophage2", "monocyte1", "monocyte2"]
+var rows = ['Zc', 'E0Tn', 'betaTn', 'elastic'];
+var cells = ["cancerous1", "macrophage1", "macrophage2", "monocyte1", "monocyte2", "tumoral1"]
 
 var temp_arrayf = new Array(3);
 var moyenne_array = new Array(3);
@@ -13,6 +13,7 @@ let D_dict = {
     'Zc_array': [],
     'E0Tn_array': [],
     'betaTn_array': [],
+    'elastic_array': []
 }
 
 let DD_dict = {
@@ -20,6 +21,7 @@ let DD_dict = {
     'Zc_2D_array': [],
     'E0Tn_2D_array': [],
     'betaTn_2D_array': [],
+    'elastic_2D_array': []
 }
 
 let fetch_url = "https://raw.githubusercontent.com/leohuet/MechaCellSounds-v2/main/data";
@@ -31,6 +33,7 @@ let mean_v_list = [];
 let mean_length = 0;
 let vitesse_moyenne = 0;
 let old_x = 0;
+let old_xys = [0, 0];
 let last_point = [0.5, 0.5, 0];
 
 // variables for mechanical properties
@@ -94,7 +97,21 @@ function filter_data(){
 	for(var j=0; j<all_data.length; j++){
 		// Rebuild the arrays in the dict to re order the data into 2D arrays
 		var i = 0;
-        if(cells[j].indexOf("macrophage") > -1 || cells[j].indexOf("monocyte") > -1){
+        if(cells[j].indexOf("cancerous") > -1){
+            DD_dict['map_size'] = temp_data[j]['map_size'];
+            for(var index=0; index < rows.length; index++){
+                var selected_row = rows[index];
+                i = 0;
+                for(var y1=0; y1<temp_data[j]['map_size']; y1++){
+                    for(var x3=0; x3<temp_data[j]['map_size']; x3++){
+                        DD_dict[selected_row + '_2D_array'][x3][y1] = temp_data[j][selected_row + '_array'][i];
+                        i = i + 1;
+                    }
+                }
+            }
+        }
+        else{
+            DD_dict['map_size'] = temp_data[j]['map_size'];
             for(var index=0; index < rows.length; index++){
                 var selected_row = rows[index];
                 i = 0;
@@ -110,18 +127,6 @@ function filter_data(){
                             DD_dict[selected_row + '_2D_array'][x2][y] = temp_data[j][selected_row + '_array'][i];
                             i = i + 1;
                         }
-                    }
-                }
-            }
-        }
-        else if(cells[j].indexOf("cancerous") > -1){
-            for(var index=0; index < rows.length; index++){
-                var selected_row = rows[index];
-                i = 0;
-                for(var y=0; y<temp_data[j]['map_size']; y++){
-                    for(var x3=0; x2<temp_data[j]['map_size']; x3++){
-                        DD_dict[selected_row + '_2D_array'][x3][y] = temp_data[j][selected_row + '_array'][i];
-                        i = i + 1;
                     }
                 }
             }
@@ -144,9 +149,9 @@ async function init(){
             D_dict['Zc_array'][j] = parseFloat(data[j]['Zc']);
             D_dict['E0Tn_array'][j] = parseFloat(data[j]['E0Tn']);
             D_dict['betaTn_array'][j] = parseFloat(data[j]['betaTn']);
+            D_dict['elastic_array'][j] = parseFloat(data[j]['elastic']);
         }
 
-        DD_dict['map_size'] = D_dict['map_size'];
         for(var index=0; index < rows.length; index++){
             var selected_row = rows[index];
             for(var x=0; x<D_dict['map_size']; x++){
@@ -248,7 +253,7 @@ function calculVitesse(onoff, point){
 
 function points_distance(x, y, s){
 	// Get all the points around the xy input within a chosen distance
-    var coeff = Math.ceil(64 / all_data[cell-1]['map_size']);
+    var coeff = all_data[cell-1]['map_size'] / 64;
 	var distances = [0, Math.sqrt(2)*coeff, Math.sqrt(2)*coeff, Math.sqrt(8)*coeff, Math.sqrt(8)*coeff];
 	var center = 0;
 	var points = [];
@@ -268,10 +273,14 @@ function points_distance(x, y, s){
 }
 
 function sort_values(x, y, s){
-	var addition = [0, 0, 0];
+	var addition = [0, 0, 0, 0];
     var new_x = Math.ceil(x*all_data[cell-1]['map_size']);
     var new_y = Math.ceil(y*-all_data[cell-1]['map_size']+all_data[cell-1]['map_size']);
 	var xys = points_distance(new_x, new_y, s);
+    if(xys.length == 0){
+        xys = old_xys;
+    }
+    old_xys = xys;
 	// Retrieve the data at each point from xys array and add them in the addition array
 	for(var j=0; j<xys.length/2; j++){
 		for(var index=0; index < rows.length; index++){
@@ -286,22 +295,20 @@ function sort_values(x, y, s){
 		moyenne = addition[e]/(xys.length/2);
 		moyenne_array[e] = moyenne;
 	}
-
-    moyenne_array[1] = (2*moyenne_array[1] - 1)*vitesse_moyenne;
-    if(moyenne_array[1] > 1) moyenne_array[1] = 1;
-    if(moyenne_array[1] < -1) moyenne_array[1] = -1;
-    moyenne_array[1] = (moyenne_array[1] + 1)/2;
-
-    moyenne_array[2] = (2*moyenne_array[2] - 1)*vitesse_moyenne;
-    if(moyenne_array[2] > 1) moyenne_array[2] = 1;
-    if(moyenne_array[2] < -1) moyenne_array[2] = -1;
-    moyenne_array[2] = (moyenne_array[2] + 1)/2;
+    for(var a=1; a<moyenne_array.length; a++){
+        moyenne_array[a] = (2*moyenne_array[a] - 1)*vitesse_moyenne;
+        if(moyenne_array[a] > 1) moyenne_array[a] = 1;
+        if(moyenne_array[a] < -1) moyenne_array[a] = -1;
+        moyenne_array[a] = (moyenne_array[a] + 1)/2;
+    }
 
     stiffness = moyenne_array[1].toFixed(3);
-    console.log("stiffness: " + stiffness);
-    viscosity = ((Math.sin((moyenne_array[2]*Math.PI)/2) * stiffness) / 0.35).toFixed(3);
-    elasticity = (Math.cos((moyenne_array[2]*Math.PI)/2) * stiffness).toFixed(3);
-
+    console.log("stiff");
+    console.log(stiffness);
+    viscosity = moyenne_array[2].toFixed(3);
+    console.log("viscous");
+    console.log(viscosity);
+    elasticity = moyenne_array[3].toFixed(3);
 
 }
 
