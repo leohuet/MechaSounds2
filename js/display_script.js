@@ -26,6 +26,13 @@ function sleep(ms) {
     return new Promise(resolve => setTimeout(resolve, ms));
 }
 
+var url = window.location.href;
+var startButton = "Commencer";
+var changeCellButton = "Changer de cellule";
+if (url.indexOf('_en') > -1){
+    startButton = "Start";
+    changeCellButton = "Change cell";
+}
 
 // display the menu when the page is loaded
 function init_display(cells_names){
@@ -33,7 +40,7 @@ function init_display(cells_names){
     choix_user.style.justifyContent = "center";
     choix_user.style.alignItems = "center";
     let button = document.createElement('button');
-    button.innerHTML = "Commencer";
+    button.innerHTML = startButton;
     button.setAttribute('onclick', `choixUser(${1})`);
     button.id = `user${1}`;
     button.style.display = 'block';
@@ -125,7 +132,7 @@ async function translateMenu(){
     menu_debut.style.flexDirection = 'row';
     picturebutton.style.opacity = '1';
     picturebutton.style.display = 'flex';
-    titre_menu.innerHTML = 'Changez de cellule';
+    titre_menu.innerHTML = changeCellButton;
     size.style.display = 'block';
 }
 

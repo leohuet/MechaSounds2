@@ -2,11 +2,11 @@ let count = [1, 1, 1, 1, 1, 1, 1];
 
 var url = window.location.href;
 let link;
-if (url.indexOf('/en') > -1){
-    link = '../index.html';
+if (url.indexOf('_en') > -1){
+    link = 'index.html';
 }
 else{
-    link = './en/index.html';
+    link = 'index_en.html';
 }
 const en = document.getElementById('en');
 en.setAttribute('href', link);

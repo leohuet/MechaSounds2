@@ -12,6 +12,7 @@ body {
 
 p{
     font-weight: lighter;
+    font-size: 18px;
 }
 
 h2 {
@@ -31,6 +32,8 @@ a:hover {
 }
 
 li {
+    font-weight: lighter;
+    font-size: 18px;
     padding: 5 0;
 }
 
@@ -381,7 +384,7 @@ Carousel part
 }
 
 #slide-6 {
-    background-image: url('../media/pics/website/nuit_chercheurs_P1088351.jpg');
+    background-image: url('../media/pics/website/nuit_chercheurs_P1088351.JPG');
     background-position: 50% 50%;
     background-size: cover;
 }
